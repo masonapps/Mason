@@ -55,7 +55,7 @@ def load_rows():
     kept, skipped = [], []
     for r in rows:
         name = r["filename"]
-        if name.endswith(EXCLUDE_SUFFIXES):
+        if name.endswith(EXCLUDE_SUFFIXES) or name.startswith("Mason-Launcher-1.2.1"):
             skipped.append((name, "launcher desktop-only"))
         elif name == "manifest.json":
             skipped.append((name, "regenerated with rewritten URLs"))
