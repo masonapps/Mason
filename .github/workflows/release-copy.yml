@@ -1,0 +1,41 @@
+name: Copy releases to masonapps/Mason
+
+# All built files live in this public repo: the per-app code repos are
+# private, and private-repo release assets are not publicly downloadable.
+# Copies every asset in data/release-copy-full.csv (apps v1.0.0,
+# PenFight APK, desktop Launcher 1.2.1) plus desktop launcher-v1.2.2
+# from rofiqmpi/Mason into this repo's v1.0.0 release, verifying
+# SHA-256 per file, then uploads manifest.json (URLs rewritten to
+# masonapps/Mason) and SHA256SUMS.txt. Idempotent: re-run to resume.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Validate CSV + manifest only, no download/upload"
+        type: boolean
+        default: false
+      include_launcher_122:
+        description: "Also copy desktop launcher-v1.2.2 from rofiqmpi/Mason"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-copy
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      DRY_RUN: ${{ inputs.dry_run }}
+      INCLUDE_LAUNCHER_122: ${{ inputs.include_launcher_122 }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Copy assets (one at a time, SHA-256 verified)
+        run: python3 scripts/release_copy.py
