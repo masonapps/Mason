@@ -1,0 +1,15 @@
+name: Windows Launcher copy
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl -fL -o Mason-Setup-1.2.1.exe https://github.com/rofiqmpi/Mason-Releases/releases/download/launcher-v1.2.1/Mason-Setup-1.2.1.exe
+          curl -fL -o Mason-Launcher-1.2.1-win64.zip https://github.com/rofiqmpi/Mason-Releases/releases/download/launcher-v1.2.1/Mason-Launcher-1.2.1-win64.zip
+          ls -l Mason-Setup-1.2.1.exe Mason-Launcher-1.2.1-win64.zip
+          gh release upload v1.0.0 Mason-Setup-1.2.1.exe Mason-Launcher-1.2.1-win64.zip --repo masonapps/Mason --clobber
